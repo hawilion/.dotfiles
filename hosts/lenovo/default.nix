@@ -6,7 +6,7 @@
     ../../modules/common.nix
     ../../modules/syncthing.nix
     ../../modules/scripts.nix
-    ../../modules/borg-backup-lenovo.nix
+    ../../modules/borg-backup-lenovo-to-llama.nix
     ../../modules/services/ntfy-listener.nix
   ];
     
@@ -101,7 +101,7 @@
     extraBackends = [ pkgs.brscan4 ];
   };
 
-  services.avahi = {
+  /*services.avahi = {
     enable = true;
     publish = {
       enable = true;
@@ -113,7 +113,7 @@
     };
     nssmdns4 = true;
     openFirewall = true;
-  };
+  };*/
 
   services.teamviewer.enable = false;
   # User Account Configuration

@@ -75,6 +75,18 @@ networking.hosts = {
     pulse.enable = true;
   };
 
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    settings = {
+      publish = {
+        "disable-publishing" = false;
+        disable-user-service-publishing = false;
+        publish-addresses = true;
+      };
+    };
+  };
+
   # Hardware & System Features
   hardware.bluetooth.enable = true;
   services.flatpak.enable = true;

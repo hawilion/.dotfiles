@@ -25,7 +25,7 @@
     ../../modules/common.nix
     ../../modules/syncthing.nix
     ../../modules/scripts.nix
-    ../../modules/borg-backup.nix
+    ../../modules/borg-backup-lenovo-to-llama.nix
   ];
      
   nix.settings.trusted-users = [ "root" "mike" ];
@@ -133,8 +133,8 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelModules = [ "sg" ];
 
-  # Network Discovery
-  services.avahi = {
+  # Network Discovery moved to common.nix
+  /*services.avahi = {
     enable = true;
     publish = {
       enable = true;
@@ -147,7 +147,7 @@
     nssmdns4 = true;
     openFirewall = true;
   };
-
+*/
   services.teamviewer.enable = false;
 
   # Headless NVIDIA driver configuration for Ollama / local inference
