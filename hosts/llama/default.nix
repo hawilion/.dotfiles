@@ -27,7 +27,7 @@
     ../../modules/scripts.nix
     ../../modules/borg-backup-lenovo-to-llama.nix
   ];
-     
+
   nix.settings.trusted-users = [ "root" "mike" ];
 
   # --- 1. NVMe & Nix Store Optimization ---
@@ -44,7 +44,7 @@
     enable = true;
     trustedInterfaces = [ "tailscale0" ];
     allowedTCPPorts = [ 8080 8384 22000 ];
-    allowedUDPPorts = [ 21027 22000 ];  
+    allowedUDPPorts = [ 21027 22000 ];
   };
   networking.hostName = "llama";
   networking.networkmanager.enable = true;
@@ -64,7 +64,10 @@
     modelsDir = "/var/lib/ollama/models";
     environmentVariables = {
       OLLAMA_ORIGINS = "*";
-      OLLAMA_KEEP_ALIVE = "10m";
+      OLLAMA_KEEP_ALIVE = "24h";
+      OLLAMA_FLASH_ATTENTION = "1";
+      OLLAMA_KV_CACHE_TYPE = "q8_0";
+      OLLAMA_MAX_LOADED_MODELS = "2";
     };
   };
 
@@ -75,16 +78,15 @@
     port = 8080;
     openFirewall = true;
     environment = {
-      #DEFAULT_USER_ROLE = "admin";
-      DEFAULT_USER_ROLE = "pending"; # or let it register normally
+      DEFAULT_USER_ROLE = "pending";
       WEBUI_AUTH = "True";
-      ENABLE_SIGNUP = "False"; # <-- Temporarily allow registration
+      ENABLE_SIGNUP = "False";
 
       # Automatically seed the first admin account on startup via sops
       WEBUI_ADMIN_EMAIL = "mlillie57@gmail.com";
       WEBUI_ADMIN_PASSWORD_FILE = config.sops.secrets."open-webui-password".path;
       WEBUI_ADMIN_NAME = "Mike";
-      
+
       WEBUI_HOST = "0.0.0.0";
       ENABLE_OLLAMA_API = "True";
       OLLAMA_BASE_URL = "http://127.0.0.1:11434";
@@ -111,10 +113,10 @@
     defaultSopsFile = ../../secrets/secrets.yaml;
     defaultSopsFormat = "yaml";
     age.keyFile = "/var/lib/sops-nix/key.txt";
-        
+
     secrets."syncthing-gui-password" = { owner = "mike"; };
     secrets."borg_passphrase" = { owner = "mike"; };
-    secrets."open-webui-password" = {}; # <-- removed owner attribute
+    secrets."open-webui-password" = {};
   };
 
   # Directory permissions for Open WebUI and Ollama
@@ -133,21 +135,6 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelModules = [ "sg" ];
 
-  # Network Discovery moved to common.nix
-  /*services.avahi = {
-    enable = true;
-    publish = {
-      enable = true;
-      addresses = true;
-      domain = true;
-      hinfo = true;
-      userServices = true;
-      workstation = true;
-    };
-    nssmdns4 = true;
-    openFirewall = true;
-  };
-*/
   services.teamviewer.enable = false;
 
   # Headless NVIDIA driver configuration for Ollama / local inference

@@ -142,6 +142,7 @@
     libreoffice-qt6-fresh
     libnotify
     ntfy
+    imagemagick
   ];
 
   system.stateVersion = "24.11";
