@@ -27,6 +27,7 @@
     ../../modules/scripts.nix
     ../../modules/borg-backup-lenovo-to-llama.nix
   ];
+  nixpkgs.config.allowUnfree = true;
 
   nix.settings.trusted-users = [ "root" "mike" ];
 
@@ -73,11 +74,15 @@ services.ollama = {
     OLLAMA_GPU_OVERHEAD = "1610612736";
   };
 };
-
 # Open WebUI
 services.open-webui = {
-  enable = true;
-  package = inputs."nixpkgs-webui".legacyPackages."x86_64-linux".open-webui;
+  enable = false;
+ /* package = (import inputs."nixpkgs-webui".source {
+    system = "x86_64-linux";
+    config.allowUnfree = true;
+ }).open-webui;
+*/
+  package = pkgs.open-webui;     
   host = "0.0.0.0";
   port = 8080;
   openFirewall = true;
