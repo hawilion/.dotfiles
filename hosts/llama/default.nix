@@ -55,59 +55,58 @@
   };
 
   # --- 2. Ollama Configuration (Keeps CUDA GPU acceleration) ---
-  services.ollama = {
-    enable = true;
-    package = pkgs.ollama-cuda;
-    host = "0.0.0.0";
-    port = 11434;
-    openFirewall = true;
-    modelsDir = "/var/lib/ollama/models";
-    environmentVariables = {
-      OLLAMA_ORIGINS = "*";
-      OLLAMA_KEEP_ALIVE = "24h";
-      OLLAMA_FLASH_ATTENTION = "1";
-      OLLAMA_KV_CACHE_TYPE = "q8_0";
-      OLLAMA_MAX_LOADED_MODELS = "2";
-    };
+   # Ollama
+services.ollama = {
+  enable = true;
+  package = pkgs.ollama-cuda;
+  host = "0.0.0.0";
+  port = 11434;
+  openFirewall = true;
+  modelsDir = "/var/lib/ollama/models";
+  environmentVariables = {
+    OLLAMA_ORIGINS = "*";
+    OLLAMA_KEEP_ALIVE = "24h";
+    OLLAMA_FLASH_ATTENTION = "1";
+    OLLAMA_KV_CACHE_TYPE = "q8_0";
+    OLLAMA_MAX_LOADED_MODELS = "2";
+    OLLAMA_CONTEXT_LENGTH = "32768";
+    OLLAMA_GPU_OVERHEAD = "1610612736";
   };
+};
 
-  # --- 3. Open WebUI Knowledge Base Interface ---
-  services.open-webui = {
-    enable = true;
-    host = "0.0.0.0";
-    port = 8080;
-    openFirewall = true;
-    environment = {
-      DEFAULT_USER_ROLE = "pending";
-      WEBUI_AUTH = "True";
-      ENABLE_SIGNUP = "False";
+# Open WebUI
+services.open-webui = {
+  enable = true;
+  package = inputs.nixpkgs-webui.legacyPackages."x86_64-linux".open-webui;
+  host = "0.0.0.0";
+  port = 8080;
+  openFirewall = true;
+  environment = {
+    DEFAULT_USER_ROLE = "pending";
+    WEBUI_AUTH = "True";
+    ENABLE_SIGNUP = "False";
 
-      # Automatically seed the first admin account on startup via sops
-      WEBUI_ADMIN_EMAIL = "mlillie57@gmail.com";
-      WEBUI_ADMIN_PASSWORD_FILE = config.sops.secrets."open-webui-password".path;
-      WEBUI_ADMIN_NAME = "Mike";
+    WEBUI_ADMIN_EMAIL = "mlillie57@gmail.com";
+    WEBUI_ADMIN_PASSWORD_FILE = config.sops.secrets."open-webui-password".path;
+    WEBUI_ADMIN_NAME = "Mike";
 
-      WEBUI_HOST = "0.0.0.0";
-      ENABLE_OLLAMA_API = "True";
-      OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-      OLLAMA_BASE_URLS = "http://127.0.0.1:11434";
-      OLLAMA_API_BASE_URL = "http://127.0.0.1:11434/api";
-      DATA_DIR = "/var/lib/open-webui/data";
+    WEBUI_HOST = "0.0.0.0";
+    ENABLE_OLLAMA_API = "True";
+    OLLAMA_BASE_URL = "http://127.0.0.1:11434";
+    DATA_DIR = "/var/lib/open-webui/data";
 
-      # RAG & Embedding configuration
-      RAG_EMBEDDING_ENGINE = "ollama";
-      RAG_OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-      RAG_EMBEDDING_MODEL = "nomic-embed-text:latest";
+    # RAG & Embedding
+    RAG_EMBEDDING_ENGINE = "ollama";
+    RAG_OLLAMA_BASE_URL = "http://127.0.0.1:11434";
+    RAG_EMBEDDING_MODEL = "nomic-embed-text:latest";
 
-      # Text chunking and splitting for Markdown/Logseq notes
-      ENABLE_RAG_HYBRID_SEARCH = "True";
-      ENABLE_RAG_LOCAL_WEB_FETCH = "True";
-      CHUNK_SIZE = "1000";
-      CHUNK_OVERLAP = "100";
-      ENABLE_PERSISTENT_CONFIG = "False";
-    };
+    ENABLE_RAG_HYBRID_SEARCH = "True";
+    ENABLE_RAG_LOCAL_WEB_FETCH = "True";
+    CHUNK_SIZE = "1000";
+    CHUNK_OVERLAP = "100";
+    ENABLE_PERSISTENT_CONFIG = "True";
   };
-
+};   
   # SOPS-Nix secrets for llama server
   sops = {
     defaultSopsFile = ../../secrets/secrets.yaml;
