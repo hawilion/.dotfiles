@@ -77,7 +77,7 @@ services.ollama = {
 # Open WebUI
 services.open-webui = {
   enable = true;
-  package = inputs.nixpkgs-webui.legacyPackages."x86_64-linux".open-webui;
+  package = inputs."nixpkgs-webui".legacyPackages."x86_64-linux".open-webui;
   host = "0.0.0.0";
   port = 8080;
   openFirewall = true;
