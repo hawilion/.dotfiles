@@ -75,25 +75,22 @@
 '';
   # Printing & Network Discovery
   
-
-  services.printing = {
+services.printing = {
     enable = true;
     drivers = [ pkgs.brlaser ];
   };
 
-  # Declarative Printer Queue via Static Socket
-  # Declarative Printer Queue via Static Socket
- hardware.enableAllFirmware = true; 
- hardware.printers = {
-  ensurePrinters = [
-    {
-      name = "Brother_MFC_L2710DW";
-      deviceUri = "ipp://192.168.79.190/ipp/print";
-      model = "everywhere";
-    }
-  ];
-  ensureDefaultPrinter = "Brother_MFC_L2710DW";
-};
+  hardware.enableAllFirmware = true;
+  hardware.printers = {
+    ensurePrinters = [
+      {
+        name = "Brother_MFC_L2710DW";
+        deviceUri = "socket://192.168.79.190:9100";
+        model = "drv:///brlaser.drv/brl2710w.ppd";
+      }
+    ];
+    ensureDefaultPrinter = "Brother_MFC_L2710DW";
+  };
 
   # Built-in SANE Scanner Configuration
   hardware.sane = {
