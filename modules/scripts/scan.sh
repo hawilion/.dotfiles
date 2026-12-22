@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+ #!/usr/bin/env bash
+set -euo pipefail
+
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/scan"
 LAST_DIR_FILE="$STATE_DIR/last_dir"
 DEFAULT_DIR="$HOME/Documents/scans"
@@ -10,28 +13,12 @@ if [ -r "$LAST_DIR_FILE" ]; then
 fi
 
 DEFAULT_FILE="scan_$(date +%Y%m%d_%H%M%S).pdf"
-USE_PICKER=0
-
-if [ "${1:-}" = "--gui" ] || [ "${1:-}" = "-g" ]; then
-  USE_PICKER=1
-  shift
-fi
 
 if [ -n "${1:-}" ]; then
   OUTPUT="$1"
 else
-  if command -v fzf >/dev/null 2>&1; then
-    DIR="$(
-      {
-        printf '%s\n' "$DEFAULT_DIR" "$HOME/Documents/scans"
-        find "$HOME/Documents" "$HOME/Desktop" -maxdepth 3 -type d 2>/dev/null
-      } | sort -u | fzf --height=40% --reverse --prompt="Scan dir> " --query="$DEFAULT_DIR" || true
-    )"
-    DIR="${DIR:-$DEFAULT_DIR}"
-  else
-    read -r -e -p "Directory [$DEFAULT_DIR]: " USER_DIR
-    DIR="${USER_DIR:-$DEFAULT_DIR}"
-  fi
+  read -r -e -p "Directory [$DEFAULT_DIR]: " USER_DIR
+  DIR="${USER_DIR:-$DEFAULT_DIR}"
   DIR="${DIR/#\~/$HOME}"
 
   read -r -e -p "Filename [$DEFAULT_FILE]: " USER_FILE
