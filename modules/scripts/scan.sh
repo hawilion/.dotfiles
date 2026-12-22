@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/scan"
+LAST_DIR_FILE="$STATE_DIR/last_dir"
 DEFAULT_DIR="$HOME/Documents/scans"
+
+if [ -r "$LAST_DIR_FILE" ]; then
+  LAST_DIR="$(<"$LAST_DIR_FILE")"
+  [ -n "$LAST_DIR" ] && DEFAULT_DIR="$LAST_DIR"
+fi
+
 DEFAULT_FILE="scan_$(date +%Y%m%d_%H%M%S).pdf"
 DEFAULT_PATH="$DEFAULT_DIR/$DEFAULT_FILE"
 
@@ -12,7 +20,14 @@ else
   OUTPUT="${USER_OUTPUT:-$DEFAULT_PATH}"
 fi
 
+# Append .pdf if the user typed a name without an extension
+case "$OUTPUT" in
+  *.pdf|*.PDF) ;;
+  *) OUTPUT="${OUTPUT}.pdf" ;;
+esac
+
 mkdir -p "$(dirname "$OUTPUT")"
+
 FORCE_FLATBED="${2:-}"
 DEVICE="airscan:e0:Brother MFC-L2710DW series"
 
@@ -59,3 +74,5 @@ echo "Combining pages into $OUTPUT..."
 magick "$TMPDIR"/page_*.tif "$OUTPUT"
 
 echo "Saved scan to: $OUTPUT"
+mkdir -p "$STATE_DIR"
+cd "$(dirname "$OUTPUT")" && pwd > "$LAST_DIR_FILE"
