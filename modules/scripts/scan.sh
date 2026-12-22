@@ -44,6 +44,7 @@ case "$OUTPUT" in
   *.pdf|*.PDF) ;;
   *) OUTPUT="${OUTPUT}.pdf" ;;
 esac
+
 mkdir -p "$(dirname "$OUTPUT")"
 
 FORCE_FLATBED="${2:-}"
