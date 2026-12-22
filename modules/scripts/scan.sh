@@ -10,14 +10,24 @@ if [ -r "$LAST_DIR_FILE" ]; then
 fi
 
 DEFAULT_FILE="scan_$(date +%Y%m%d_%H%M%S).pdf"
+USE_PICKER=0
+
+if [ "${1:-}" = "--gui" ] || [ "${1:-}" = "-g" ]; then
+  USE_PICKER=1
+  shift
+fi
 
 if [ -n "${1:-}" ]; then
   OUTPUT="$1"
 else
-  read -r -e -p "Directory [$DEFAULT_DIR]: " USER_DIR
-  DIR="${USER_DIR:-$DEFAULT_DIR}"
-  # Expand leading ~ if typed
-  DIR="${DIR/#\~/$HOME}"
+  if [ "$USE_PICKER" -eq 1 ] && command -v kdialog >/dev/null 2>&1 && [ -n "${DISPLAY:-${WAYLAND_DISPLAY:-}}" ]; then
+    DIR="$(kdialog --getexistingdirectory "$DEFAULT_DIR" --title "Select Scan Directory" 2>/dev/null || true)"
+    [ -n "$DIR" ] || { echo "Cancelled."; exit 1; }
+  else
+    read -r -e -p "Directory [$DEFAULT_DIR]: " USER_DIR
+    DIR="${USER_DIR:-$DEFAULT_DIR}"
+    DIR="${DIR/#\~/$HOME}"
+  fi
 
   read -r -e -p "Filename [$DEFAULT_FILE]: " USER_FILE
   FILE="${USER_FILE:-$DEFAULT_FILE}"
@@ -30,12 +40,10 @@ else
   fi
 fi
 
-# Append .pdf if omitted
 case "$OUTPUT" in
   *.pdf|*.PDF) ;;
   *) OUTPUT="${OUTPUT}.pdf" ;;
 esac
-
 mkdir -p "$(dirname "$OUTPUT")"
 
 FORCE_FLATBED="${2:-}"
