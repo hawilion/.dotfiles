@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OUTPUT="${1:-$HOME/Documents/scans/scan_$(date +%Y%m%d_%H%M%S).pdf}"
+DEFAULT_DIR="$HOME/Documents/scans"
+DEFAULT_FILE="scan_$(date +%Y%m%d_%H%M%S).pdf"
+DEFAULT_PATH="$DEFAULT_DIR/$DEFAULT_FILE"
+
+if [ -n "${1:-}" ]; then
+  OUTPUT="$1"
+else
+  read -r -e -p "Save path [$DEFAULT_PATH]: " USER_OUTPUT
+  OUTPUT="${USER_OUTPUT:-$DEFAULT_PATH}"
+fi
+
 mkdir -p "$(dirname "$OUTPUT")"
 FORCE_FLATBED="${2:-}"
 DEVICE="airscan:e0:Brother MFC-L2710DW series"
