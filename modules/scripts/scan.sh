@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
- #!/usr/bin/env bash
-set -euo pipefail
 
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/scan"
 LAST_DIR_FILE="$STATE_DIR/last_dir"
 DEFAULT_DIR="$HOME/Documents/scans"
+DEVICE="airscan:e0:Brother MFC-L2710DW series"
+
+if [ "${1:-}" = "--reset-dir" ]; then
+  rm -f "$LAST_DIR_FILE"
+  echo "Reset scan directory to $DEFAULT_DIR"
+  exit 0
+fi
 
 if [ -r "$LAST_DIR_FILE" ]; then
   LAST_DIR="$(<"$LAST_DIR_FILE")"
@@ -41,50 +46,37 @@ mkdir -p "$(dirname "$OUTPUT")"
 
 FORCE_FLATBED="${2:-}"
 
-DEVICE="airscan:e0:Brother MFC-L2710DW series"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
 
-TMPDIR="$(mktemp -d)"
-trap 'rm -rf "$TMPDIR"' EXIT
-
-if [ "$FORCE_FLATBED" = "flatbed" ] || [ "$FORCE_FLATBED" = "-f" ]; then
-   echo "Scanning directly from Flatbed..."
-   scanimage -d "$DEVICE" \
-     --source "Flatbed" \
-     --format=tiff \
-     --resolution 300 > "$TMPDIR/page_0001.tif"
+if [ "$FORCE_FLATBED" = "flatbed" ]; then
+  echo "Scanning directly from Flatbed..."
+  scanimage -d "$DEVICE" --resolution 300 --format=tiff -o "$TMP_DIR/page-001.tif"
 else
-   echo "Attempting to scan from ADF (Brother MFC-L2710DW)..."
-   if scanimage -d "$DEVICE" \
-        --source "ADF" \
-        --format=tiff \
-        --resolution 300 \
-        --batch="$TMPDIR/page_%04d.tif" 2>/dev/null; then
-      if [ -n "$(ls -A "$TMPDIR"/page_*.tif 2>/dev/null)" ]; then
-        echo "ADF scan successful."
-      else
-        OUT_OF_PAPER=1
-      fi
-   else
-      OUT_OF_PAPER=1
-   fi
+  echo "Attempting to scan from ADF (Brother MFC-L2710DW)..."
+  if ! scanimage -d "$DEVICE" --source "ADF" --resolution 300 --format=tiff --batch="$TMP_DIR/page-%03d.tif" 2>/dev/null; then
+    rm -f "$TMP_DIR"/page-*.tif
+  fi
 
-   if [ "${OUT_OF_PAPER:-0}" -eq 1 ]; then
-      echo "ADF is empty. Falling back to Flatbed..."
-      scanimage -d "$DEVICE" \
-        --source "Flatbed" \
-        --format=tiff \
-        --resolution 300 > "$TMPDIR/page_0001.tif"
-   fi
+  if ! compgen -G "$TMP_DIR/page-*.tif" >/dev/null; then
+    echo "ADF is empty. Falling back to Flatbed..."
+    scanimage -d "$DEVICE" --resolution 300 --format=tiff -o "$TMP_DIR/page-001.tif"
+  fi
 fi
 
-if [ -z "$(ls -A "$TMPDIR"/page_*.tif 2>/dev/null)" ]; then
-  echo "Error: No pages found from ADF or Flatbed."
+shopt -s nullglob
+PAGES=("$TMP_DIR"/page-*.tif)
+shopt -u nullglob
+
+if [ "${#PAGES[@]}" -eq 0 ]; then
+  echo "No scanned pages were captured." >&2
   exit 1
 fi
 
 echo "Combining pages into $OUTPUT..."
-magick "$TMPDIR"/page_*.tif "$OUTPUT"
+magick "${PAGES[@]}" -density 300 -compress jpeg -quality 85 "$OUTPUT"
 
-echo "Saved scan to: $OUTPUT"
 mkdir -p "$STATE_DIR"
 cd "$(dirname "$OUTPUT")" && pwd > "$LAST_DIR_FILE"
+
+echo "Saved scan to: $OUTPUT"
