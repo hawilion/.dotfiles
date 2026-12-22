@@ -95,7 +95,7 @@ services.printing = {
   # Built-in SANE Scanner Configuration
   hardware.sane = {
     enable = true;
-    extraBackends = [ pkgs.brscan4 ];
+    extraBackends = [ pkgs.sane-airscan ];
   };
 
   /*services.avahi = {
