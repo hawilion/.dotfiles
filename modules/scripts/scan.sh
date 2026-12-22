@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/scan"
 LAST_DIR_FILE="$STATE_DIR/last_dir"
 DEFAULT_DIR="$HOME/Documents/scans"
@@ -11,16 +10,27 @@ if [ -r "$LAST_DIR_FILE" ]; then
 fi
 
 DEFAULT_FILE="scan_$(date +%Y%m%d_%H%M%S).pdf"
-DEFAULT_PATH="$DEFAULT_DIR/$DEFAULT_FILE"
 
 if [ -n "${1:-}" ]; then
   OUTPUT="$1"
 else
-  read -r -e -p "Save path [$DEFAULT_PATH]: " USER_OUTPUT
-  OUTPUT="${USER_OUTPUT:-$DEFAULT_PATH}"
+  read -r -e -p "Directory [$DEFAULT_DIR]: " USER_DIR
+  DIR="${USER_DIR:-$DEFAULT_DIR}"
+  # Expand leading ~ if typed
+  DIR="${DIR/#\~/$HOME}"
+
+  read -r -e -p "Filename [$DEFAULT_FILE]: " USER_FILE
+  FILE="${USER_FILE:-$DEFAULT_FILE}"
+  FILE="${FILE/#\~/$HOME}"
+
+  if [[ "$FILE" == */* ]]; then
+    OUTPUT="$FILE"
+  else
+    OUTPUT="$DIR/$FILE"
+  fi
 fi
 
-# Append .pdf if the user typed a name without an extension
+# Append .pdf if omitted
 case "$OUTPUT" in
   *.pdf|*.PDF) ;;
   *) OUTPUT="${OUTPUT}.pdf" ;;
