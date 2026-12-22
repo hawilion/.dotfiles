@@ -20,14 +20,19 @@ fi
 if [ -n "${1:-}" ]; then
   OUTPUT="$1"
 else
-  if [ "$USE_PICKER" -eq 1 ] && command -v kdialog >/dev/null 2>&1 && [ -n "${DISPLAY:-${WAYLAND_DISPLAY:-}}" ]; then
-    DIR="$(kdialog --getexistingdirectory "$DEFAULT_DIR" --title "Select Scan Directory" 2>/dev/null || true)"
-    [ -n "$DIR" ] || { echo "Cancelled."; exit 1; }
+  if command -v fzf >/dev/null 2>&1; then
+    DIR="$(
+      {
+        printf '%s\n' "$DEFAULT_DIR" "$HOME/Documents/scans"
+        find "$HOME/Documents" "$HOME/Desktop" -maxdepth 3 -type d 2>/dev/null
+      } | sort -u | fzf --height=40% --reverse --prompt="Scan dir> " --query="$DEFAULT_DIR" || true
+    )"
+    DIR="${DIR:-$DEFAULT_DIR}"
   else
     read -r -e -p "Directory [$DEFAULT_DIR]: " USER_DIR
     DIR="${USER_DIR:-$DEFAULT_DIR}"
-    DIR="${DIR/#\~/$HOME}"
   fi
+  DIR="${DIR/#\~/$HOME}"
 
   read -r -e -p "Filename [$DEFAULT_FILE]: " USER_FILE
   FILE="${USER_FILE:-$DEFAULT_FILE}"
@@ -48,6 +53,7 @@ esac
 mkdir -p "$(dirname "$OUTPUT")"
 
 FORCE_FLATBED="${2:-}"
+
 DEVICE="airscan:e0:Brother MFC-L2710DW series"
 
 TMPDIR="$(mktemp -d)"
