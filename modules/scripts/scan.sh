@@ -4,7 +4,7 @@ set -euo pipefail
 OUTPUT="${1:-$HOME/Documents/scans/scan_$(date +%Y%m%d_%H%M%S).pdf}"
 mkdir -p "$(dirname "$OUTPUT")"
 FORCE_FLATBED="${2:-}"
-DEVICE="escl:http://192.168.79.190:80"
+DEVICE="airscan:e0:Brother MFC-L2710DW series"
 
 TMPDIR="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR"' EXIT
