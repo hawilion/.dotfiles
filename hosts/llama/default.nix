@@ -152,28 +152,6 @@ systemd.services."model-vision" = {
   unitConfig.Conflicts = "model-big.service";
 };
  
- systemd.services."model-big" = {
-  description = "VRAM: big model (qwen4-35b-a3b via llama-server)";
-  serviceConfig = {
-    Type = "oneshot";
-    RemainAfterExit = true;
-    ExecStart = "/etc/models/swap.sh big";
-    ExecStop  = "docker stop llama-server";
-  };
-  unitConfig.Conflicts = "model-vision.service";
-  wantedBy = [ "multi-user.target" ];   # default holder at boot
-};
-
-systemd.services."model-vision" = {
-  description = "VRAM: vision model (qwen3-vl:8b via ollama)";
-  serviceConfig = {
-    Type = "oneshot";
-    RemainAfterExit = true;
-    ExecStart = "/etc/models/swap.sh vision";
-    ExecStop  = "docker stop ollama";
-  };
-  unitConfig.Conflicts = "model-big.service";
-};  
 
   systemd.services.syncthing.environment = {
     "STNODEFAULTFOLDER" = "true";
