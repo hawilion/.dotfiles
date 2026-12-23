@@ -44,7 +44,7 @@
   networking.firewall = {
     enable = true;
     trustedInterfaces = [ "tailscale0" ];
-    allowedTCPPorts = [ 8080 8384 22000 ];
+    allowedTCPPorts = [ 8080 8384 22000 11434];
     allowedUDPPorts = [ 21027 22000 ];
   };
   networking.hostName = "llama";
@@ -55,25 +55,28 @@
     "192.168.79.99" = [ "lenovo" ];
   };
 
-  # --- 2. Ollama Configuration (Keeps CUDA GPU acceleration) ---
+   # ── ollama (native inference service; replaces the docker container) ──
+   # --- 2. Ollama Configuration (Keeps CUDA GPU acceleration) ---
    # Ollama
-services.ollama = {
+
+  services.ollama = {
   enable = true;
   package = pkgs.ollama-cuda;
   host = "0.0.0.0";
   port = 11434;
   openFirewall = true;
-  modelsDir = "/var/lib/ollama/models";
   environmentVariables = {
     OLLAMA_ORIGINS = "*";
     OLLAMA_KEEP_ALIVE = "24h";
     OLLAMA_FLASH_ATTENTION = "1";
     OLLAMA_KV_CACHE_TYPE = "q8_0";
     OLLAMA_MAX_LOADED_MODELS = "2";
-    OLLAMA_CONTEXT_LENGTH = "49152";
+    OLLAMA_CONTEXT_LENGTH = "16384";   # or 49152 if deliberate
     OLLAMA_GPU_OVERHEAD = "1610612736";
+    OLLAMA_MODELS = "/var/lib/ollama-models";
   };
 };
+
 # Open WebUI
 services.open-webui = {
   enable = false;
