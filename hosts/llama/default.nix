@@ -79,7 +79,7 @@
 
 # Open WebUI
 services.open-webui = {
-  enable = false;
+  enable = true;
  /* package = (import inputs."nixpkgs-webui".source {
     system = "x86_64-linux";
     config.allowUnfree = true;
