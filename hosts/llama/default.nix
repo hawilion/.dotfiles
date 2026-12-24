@@ -135,19 +135,20 @@ services.open-webui = {
   
   systemd.services."model-big" = {
     description = "VRAM: big model (qwen4-35b-a3b via llama-server)";
-    path = with pkgs; [ bash coreutils ];
+    path = with pkgs; [ bash coreutils curl systemd ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
       ExecStart = "/etc/models/swap.sh big";
     };
     unitConfig.Conflicts = "model-vision.service";
-    wantedBy = [ "multi-user.target" ];
+    # Uncomment once llama-server.service is defined natively:
+    # wantedBy = [ "multi-user.target" ];
   };
 
   systemd.services."model-vision" = {
     description = "VRAM: vision model (qwen3-vl:8b via ollama)";
-    path = with pkgs; [ bash coreutils systemd ];
+    path = with pkgs; [ bash coreutils curl systemd ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
