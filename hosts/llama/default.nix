@@ -172,9 +172,16 @@ systemd.services."model-vision" = {
     enable = true;
     enable32Bit = true;
   };
+  
+  swapDevices = [ { device = "/var/lib/swapfile"; size = 16384; } ]; # MiB = 16 GB
+  zramSwap = {
+  enable = true;
+  memoryPercent = 50;   # or a fixed size
+};
+
 
   services.xserver.videoDrivers = [ "nvidia" ];
-
+  
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = false;
