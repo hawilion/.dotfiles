@@ -20,7 +20,7 @@
   services.flatpak.enable = true;
   xdg.portal = {
   enable = true;
-  extraPortals = [ pkgs.xdg-desktop-portal-kde ];
+  extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
 };
 
   # SOPS-Nix secrets configuration
