@@ -90,7 +90,7 @@ networking.hosts = {
 
   # Hardware & System Features
   hardware.bluetooth.enable = true;
-  services.flatpak.enable = true;
+#  services.flatpak.enable = true; #moved to default.nix
 
   environment.shellAliases = {
     nrlenovo = "$HOME/.dotfiles/modules/scripts/rebuild-lenovo.sh";

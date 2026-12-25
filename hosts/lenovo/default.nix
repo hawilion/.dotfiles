@@ -17,7 +17,8 @@
 
   # Host-level Tailscale & systemd-resolved
   services.tailscale.enable = true;
-
+  services.flatpak.enable = true;
+  xdg.portal.enable = true;
   # SOPS-Nix secrets configuration
   sops = {
     defaultSopsFile = ../../secrets/secrets.yaml;
