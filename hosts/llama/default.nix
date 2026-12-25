@@ -9,16 +9,24 @@
   ];
 
   security.sudo.extraRules = [
-    {
-      users = [ "mike" ];
-      commands = [
-        {
-          command = "ALL";
-          options = [ "NOPASSWD" ];
-        }
-      ];
-    }
-  ];
+  {
+    users = [ "mike" ];
+    commands = [
+      {
+        command = "/run/current-system/sw/bin/systemd-run";
+        options = [ "NOPASSWD" ];
+      }
+      {
+        command = "/nix/store/*/bin/switch-to-configuration";
+        options = [ "NOPASSWD" ];
+      }
+      {
+        command = "/bin/sh";
+        options = [ "NOPASSWD" ];
+      }
+    ];
+  }
+];
 
   imports = [
     ./hardware-configuration.nix
