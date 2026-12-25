@@ -145,7 +145,9 @@ services.open-webui = {
   boot.kernelModules = [ "sg" ];
 
   services.teamviewer.enable = false;
-
+  services.displayManager.sddm.enable = lib.mkForce false;
+  services.desktopManager.plasma6.enable = lib.mkForce false;
+  services.xserver.enable = lib.mkForce false;
   # Headless NVIDIA driver configuration for Ollama / local inference
   hardware.graphics = {
     enable = true;

@@ -54,10 +54,11 @@ networking.hosts = {
 
 
   # Shared Desktop Environment (KDE Plasma 6 + SDDM)
-  services.xserver.enable = true;
+/*services.xserver.enable = true;
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
   services.xserver.xkb = { layout = "us"; variant = ""; };
+*/
 
   # Shared Audio (PipeWire)
   services.pulseaudio.enable = false;
