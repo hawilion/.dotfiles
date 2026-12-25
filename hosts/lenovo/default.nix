@@ -18,7 +18,11 @@
   # Host-level Tailscale & systemd-resolved
   services.tailscale.enable = true;
   services.flatpak.enable = true;
-  xdg.portal.enable = true;
+  xdg.portal = {
+  enable = true;
+  extraPortals = [ pkgs.xdg-desktop-portal-kde ];
+};
+
   # SOPS-Nix secrets configuration
   sops = {
     defaultSopsFile = ../../secrets/secrets.yaml;
