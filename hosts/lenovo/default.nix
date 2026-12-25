@@ -21,6 +21,7 @@
   xdg.portal = {
   enable = true;
   extraPortals = [ pkgs.kdePackages.xdg-desktop-portal-kde ];
+  config.common.default = "kde";
 };
 
   # SOPS-Nix secrets configuration
@@ -141,7 +142,7 @@ services.printing = {
     nmap
     syncthing
     go
-    libreoffice-qt6-fresh
+    libreoffice-qt
     libnotify
     ntfy
     imagemagick
