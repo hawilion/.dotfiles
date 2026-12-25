@@ -118,6 +118,11 @@ services.printing = {
     openFirewall = true;
   };*/
 
+  services.xserver.enable = true;
+services.displayManager.sddm.enable = true;
+services.desktopManager.plasma6.enable = true;
+services.xserver.xkb = { layout = "us"; variant = ""; };  
+ 
   services.teamviewer.enable = false;
   # User Account Configuration
   users.users.mike = {
